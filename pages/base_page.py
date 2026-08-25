@@ -1,3 +1,4 @@
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -20,7 +21,15 @@ class BasePage:
         )
 
     def click(self, locator):
-        self.find_clickable(locator).click()
+        element = self.find_clickable(locator)
+
+        try:
+            element.click()
+        except ElementClickInterceptedException:
+            self.driver.execute_script(
+                'arguments[0].click();',
+                element,
+            )
 
     def type_text(self, locator, text):
         self.find_visible(locator).send_keys(text)
